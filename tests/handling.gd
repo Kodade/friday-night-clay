@@ -102,13 +102,18 @@ func run_laps() -> void:
 
 
 static func follow(car: Drive, target: float) -> void:
+	var input := controls(car, target)
+	car.step(DT, input.x, input.y, 0, true)
+
+
+static func controls(car: Drive, target: float, speed := 18.0) -> Vector2:
 	var lane := Oval.radial(car.pos).length() - Oval.RADIUS
 	var ahead := car.pos + Vector2.from_angle(car.travel) * car.speed * 0.42
 	var tangent := Oval.radial(ahead).angle() + PI / 2
 	var error := wrapf(tangent - car.travel, -PI, PI)
 	var steer := clampf(error * 1.65 + (lane - target) * 0.088, -1, 1)
-	var gas := clampf(0.34 + (18 - car.speed) * 0.18, 0, 1)
-	car.step(DT, steer, gas, 0, true)
+	var gas := clampf(0.34 + (speed - car.speed) * 0.18, 0, 1)
+	return Vector2(steer, gas)
 
 
 func check_spin_recovery() -> void:

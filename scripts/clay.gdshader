@@ -30,6 +30,11 @@ void fragment() {
 	clay += .09 * noise(vec2(lane * 1.6, pool));
 	clay *= .76 + .33 * pool;
 	clay += vec3(.18,.093,.03)*smoothstep(6.9,8.7,abs(lane)+grain);
+	// Checker stripe across the front straight, centered on the timing plane.
+	if (p.y > 0. && abs(p.x) < .6 && abs(lane) < 9.) {
+		float square = mod(floor(p.x / .3) + floor(p.y / .3), 2.);
+		clay = mix(clay, mix(vec3(.04,.06,.09), vec3(1.,.94,.81), square), .88);
+	}
 	vec3 grass = vec3(.21,.25,.12) * (.56 + grain*.6 + pool*.44);
 	vec2 delta = p - car;
 	vec2 local = vec2(dot(delta,forward_axis),dot(delta,vec2(-forward_axis.y,forward_axis.x)));

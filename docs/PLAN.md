@@ -6,6 +6,7 @@
 
 - [x] M0 scaffold and launch checks
 - [x] M1 playable solo handling and [scripted twenty-lap session](features/solo-handling/README.md)
+- [x] M2 [ordered timing and saved personal-best ghost](features/timing-ghost/README.md)
 - [ ] Human twenty-lap feedback, keyboard and physical pad evaluation, frame pacing on hardware
 
 ## First decision to test
