@@ -8,7 +8,9 @@ A finish splits the physics tick at the interpolated crossing. Both laps share t
 
 ## Local record
 
-Only the fastest valid lap persists in `user://palmetto.pb`. Version 1 has a 20-byte header (FNCP, version, sample count and double-precision seconds) and 24 bytes per sample (double time and four floats). The 18,002-sample limit allows about five minutes. The loader checks size, version, finite values, cadence, pose changes, course continuity, crossing order and duration. The game reads back a temporary sibling before renaming it over an older, slower best.
+Only the fastest valid lap persists in `user://palmetto.pb`. Version 1 has a 20-byte header (FNCP, version, sample count and double-precision seconds) and 24 bytes per sample (double time and four floats). The 18,002-sample limit allows about five minutes. The loader checks size, version, finite values, cadence, pose changes, course continuity, crossing order and duration. The game writes and verifies a candidate in a unique sibling directory. It renames that directory to `palmetto.pb.lock` before checking the current record and replacing a slower lap. On local filesystems a rename cannot displace a nonempty directory, so only one game can publish at a time.
+
+A save retries for up to 40 ms of contention. A timeout leaves the new best in that session only. If the game exits during a save, the next writer can remove an empty lock immediately. After 60 seconds it can move an abandoned candidate to `palmetto.pb.lock.<timestamp>-<nonce>.tmp` for manual recovery. The unique filename prevents a resumed writer from publishing after losing its lock. Interrupted staging directories are ignored. Recovery never promotes an unfinished save automatically.
 
 An empty, damaged or unsupported file stays untouched. New bests then last for the session only. Close the game and move the file aside for recovery before starting a fresh record. Headless launches and capture scripts disable player records. The timing test supplies a unique temporary path.
 
@@ -22,7 +24,7 @@ Run `scripts/accept.sh` with Godot 4.8 stable. On an Apple M2 Air, the scripted 
 | 4 m inside | 18 m/s | 21.133 s | 1,270 |
 | 4 m outside | 17 m/s | 25.040 s | 1,270 |
 
-The test reloads the scene, compares the whole saved replay, checks the rendered transform at four simulated seconds and exercises pause, focus, reset and expiry. Synthetic cases cover gate jitter, skips, reversals, shortcuts, fractional finishes, recovery and the sample cap. Storage cases include stale and incomplete replacements, nonfinite data, duplicated times, truncation and older and newer versions.
+The test reloads the scene, compares the whole saved replay, checks the rendered transform at four simulated seconds and exercises pause, focus, reset and expiry. Synthetic cases cover gate jitter, skips, reversals, shortcuts, fractional finishes, recovery and the sample cap. Two headless processes race 21.133 s and 26.021 s replays 15 times each on empty slots and slots seeded at 30.5 s. The test also checks timeout and stale candidate recovery. Storage cases include stale and incomplete replacements, nonfinite data, duplicated times, truncation and older and newer versions.
 
 With a display, run each command separately.
 
