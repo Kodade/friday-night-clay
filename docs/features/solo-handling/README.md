@@ -38,6 +38,8 @@ godot --resolution 1280x720 --script tests/frames.gd
 godot --resolution 1920x1080 --script tests/frames.gd
 ```
 
-Inspected the M2 compatibility renderer at both sizes. The turn-one slide (210) shows the inside markers and open clay ahead. On the high line (370) the inside tires approach the left edge while the wall stays clear of the camera. Sample 733 shows the silos. The tower top crops close to turn one. At 1280 × 720, driving straight at full throttle for 340 ticks and braking for 110 left the whole car in view. The camera rose above the car inside the fence, with the rear number projecting to y = 571 px.
+Inspected the M2 compatibility renderer at both sizes. The turn-one slide (210) shows the inside markers and open clay ahead. On the high line (370) the inside tires approach the left edge while the wall stays clear of the camera. Sample 733 shows the silos. The tower top crops close to turn one.
+
+At 1280 × 720, drive straight at full throttle for 321 ticks and brake for 180, then reset and repeat with 340 and 110. The smoke test projects the body and wheel bounds every tick and checks that the camera stays inside the fence. Both rendered stops showed the whole car, with the rear number at y = 525 and 571 px respectively. A separate sweep of 290 through 370 throttle ticks followed by 200 braking ticks left at least 14 px of clearance throughout.
 
 The scripted run establishes repeatability. Human twenty-lap feedback, physical keyboard and pad feel, frame pacing and other platforms remain unverified. This pass is silent and uses no dust, shake or speed zoom. Record device, resolution, missed catches and corner visibility during the driver session before adding traffic.

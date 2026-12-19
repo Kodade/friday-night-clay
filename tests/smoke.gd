@@ -68,7 +68,8 @@ func _initialize() -> void:
 		"Dirty reset"
 	)
 	check(main.get_node("Modified").position == Oval.world(Oval.point(0)), "Visual reset lag")
-	check_wall_camera(main)
+	check_wall_camera(main, 321, 180)
+	check_wall_camera(main, 340, 110)
 	var pad := InputEventJoypadButton.new()
 	pad.device = 77
 	pad.pressed = true
@@ -82,22 +83,27 @@ func _initialize() -> void:
 	quit(1 if failed else 0)
 
 
-func check_wall_camera(main: Node) -> void:
+func check_wall_camera(main: Node, gas_ticks: int, brake_ticks: int) -> void:
+	main.reset()
+	# Bound the body and the wider wheels separately, including steering travel.
+	var chassis := AABB(Vector3(-1.05, .225, -2.32), Vector3(2.1, 1.62, 4.56))
+	var wheels := AABB(Vector3(-1.36, -.01, -2.03), Vector3(2.72, .91, 3.93))
 	var camera := root.get_camera_3d()
 	var body: Node3D = main.get_node("Modified")
 	var frame := root.get_visible_rect()
 	var clear := true
-	var visible := true
-	for i in 450:
-		main.car.step(1.0 / 60, 0, float(i < 340), float(i >= 340))
+	for i in gas_ticks + brake_ticks:
+		main.car.step(1.0 / 60, 0, float(i < gas_ticks), float(i >= gas_ticks))
 		main._present(1.0 / 60)
 		var eye := Vector2(camera.position.x, -camera.position.z)
 		clear = clear and Oval.radial(eye).length() <= Oval.RADIUS + 8.51
-		for x in [-1, 1]:
-			for z in [-2.32, 2.24]:
-				var corner := body.to_global(Vector3(x, .32, z))
-				visible = visible and frame.has_point(camera.unproject_position(corner))
+		for bounds in [chassis, wheels]:
+			for index in 8:
+				var corner := body.to_global(bounds.get_endpoint(index))
+				if not frame.has_point(camera.unproject_position(corner)):
+					check(false, "Car cropped at tick %d with %d ticks of gas" % [i + 1, gas_ticks])
+					return
 	var rear := camera.unproject_position(body.to_global(Vector3(0, .85, 2.18)))
 	print("wall stop rear ", rear, " viewport ", frame, " camera ", camera.position)
 	check(main.car.speed == 0 and main.car.contacts > 0, "Wall stop fixture")
-	check(clear and visible and frame.has_point(rear), "Chase lost car or crossed fence")
+	check(clear and frame.has_point(rear), "Chase lost car or crossed fence")

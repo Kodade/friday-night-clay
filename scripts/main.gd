@@ -88,10 +88,11 @@ func _present(dt: float) -> void:
 	var radial := Oval.radial(eye)
 	# Keep the fence out of the sight line, even when backing toward it.
 	eye -= radial.normalized() * maxf(0, radial.length() - Oval.RADIUS - 8.5)
-	# Trade lost chase distance for height and bring the target back over the car.
-	var close := smoothstep(0, 3, 6.2 - eye.distance_to(car.pos))
-	camera.position = Oval.world(eye, 3.05 + 4.2 * close)
+	# Pull the target back before the camera finishes rising to keep the tail in frame.
+	var lost := 6.2 - eye.distance_to(car.pos)
+	var look_ahead := lerpf(3.8, 0, smoothstep(0, 1.15, lost))
+	camera.position = Oval.world(eye, 3.05 + 4.2 * smoothstep(0, 3, lost))
 	var lead := clampf(car.yaw_rate * .32, -.24, .24) * smoothstep(3, 12, car.speed)
-	camera.look_at(Oval.world(car.pos + direction.rotated(lead) * lerpf(3.8, 0, close), .45))
+	camera.look_at(Oval.world(car.pos + direction.rotated(lead) * look_ahead, .45))
 	$Course.shade_car(car.pos, car.heading)
 	$Overlay/HUD.update_state(car, paused)
