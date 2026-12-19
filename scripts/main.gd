@@ -1,0 +1,92 @@
+extends Node3D
+
+const Drive = preload("res://scripts/drive.gd")
+const Oval = preload("res://scripts/oval.gd")
+var car := Drive.new()
+var paused := false
+var focused := true
+var chase := 0.0
+
+
+func _ready() -> void:
+	_present(0)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		focused = false
+		paused = true
+		if is_node_ready():
+			_present(0)
+	elif what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN]:
+		focused = true
+
+
+func _input(event: InputEvent) -> void:
+	if not focused or not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventKey:
+		if event.keycode in [KEY_ESCAPE, KEY_P]:
+			paused = not paused
+		elif event.keycode == KEY_R:
+			reset()
+	elif event is InputEventJoypadButton:
+		if event.button_index == JOY_BUTTON_START:
+			paused = not paused
+		elif event.button_index == JOY_BUTTON_Y:
+			reset()
+	_present(0)
+
+
+func reset() -> void:
+	car = Drive.new()
+	chase = car.heading
+	_present(0)
+
+
+func _physics_process(dt: float) -> void:
+	if paused:
+		return
+	var left := Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)
+	var right := Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
+	var gas := Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+	var brake := Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
+	var pad := Input.get_connected_joypads()
+	var steer := float(left) - float(right)
+	var throttle := float(gas)
+	var braking := float(brake)
+	var analog := not pad.is_empty() and not (left or right)
+	if not pad.is_empty():
+		if analog:
+			steer = stick(-Input.get_joy_axis(pad[0], JOY_AXIS_LEFT_X))
+		throttle = maxf(throttle, Input.get_joy_axis(pad[0], JOY_AXIS_TRIGGER_RIGHT))
+		braking = maxf(braking, Input.get_joy_axis(pad[0], JOY_AXIS_TRIGGER_LEFT))
+	car.step(dt, steer, throttle, braking, analog)
+	_present(dt)
+
+
+static func stick(axis: float) -> float:
+	var amount := maxf(0, (absf(axis) - .12) / .88)
+	return signf(axis) * pow(amount, 1.35)
+
+
+func _present(dt: float) -> void:
+	$Modified.position = Oval.world(car.pos)
+	$Modified.rotation.y = car.heading - PI / 2
+	for wheel in $Modified.fronts:
+		wheel.rotation.y = car.steering * .43
+	var aim := car.travel + clampf(car.slip, -.7, .7) * .33
+	if car.speed < 3:
+		aim = car.heading
+	chase = lerp_angle(chase, aim, 1 - exp(-10 * dt))
+	var camera := $Camera3D
+	var direction := Vector2.from_angle(chase)
+	var eye := car.pos - direction * 6.2
+	var radial := Oval.radial(eye)
+	# Keep the fence out of the sight line, even when backing toward it.
+	eye -= radial.normalized() * maxf(0, radial.length() - Oval.RADIUS - 8.5)
+	camera.position = Oval.world(eye, 3.05)
+	var lead := clampf(car.yaw_rate * .32, -.24, .24) * smoothstep(3, 12, car.speed)
+	camera.look_at(Oval.world(car.pos + direction.rotated(lead) * 3.8, .45))
+	$Course.shade_car(car.pos, car.heading)
+	$Overlay/HUD.update_state(car, paused)
