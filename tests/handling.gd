@@ -14,6 +14,7 @@ func check(ok: bool, message: String) -> void:
 
 func _initialize() -> void:
 	run_laps()
+	check_spin_recovery()
 	var low := 0.0
 	for gas in [0.35, 0.95]:
 		var car := entry()
@@ -108,3 +109,32 @@ static func follow(car: Drive, target: float) -> void:
 	var steer := clampf(error * 1.65 + (lane - target) * 0.088, -1, 1)
 	var gas := clampf(0.34 + (18 - car.speed) * 0.18, 0, 1)
 	car.step(DT, steer, gas, 0, true)
+
+
+func check_spin_recovery() -> void:
+	var car := Drive.new()
+	var peak := 0.0
+	var reversed := false
+	for tick in range(1, 382):
+		car.step(DT, 1 if tick > 120 and tick <= 286 else 0, 1, 0)
+		peak = maxf(peak, absf(car.slip))
+		if car.spinning and car.yaw_rate < 0:
+			reversed = true
+		if tick == 321:
+			print("tick 321 slip ", rad_to_deg(car.slip), " speed ", car.speed, " rpm ", car.rpm)
+			check(
+				absf(car.slip) < .3 and car.speed > 8 and car.rpm < 6000,
+				"Spin persisted"
+			)
+	check(peak > 3 and peak <= PI and not reversed, "Spin changed direction or exceeded half-turn slip")
+	print("tick 381 speed ", car.speed)
+	check(not car.spinning and car.speed > 8, "Could not drive away after spin")
+
+	# A nearly stopped car can steer even after contact leaves travel facing backward.
+	var crawl := Drive.new()
+	crawl.heading = TAU
+	crawl.travel = PI
+	crawl.slip = PI
+	for i in 15:
+		crawl.step(DT, -1, 1, 0)
+	check(crawl.speed > 2 and crawl.heading < TAU and absf(crawl.slip) < .1, "Low-speed steering")

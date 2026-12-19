@@ -23,7 +23,9 @@ Run `scripts/accept.sh`. The following results came from Godot 4.8 stable on the
 | 35% | 44.8° | 19.82 m/s | 10.1° |
 | 95% | 50.3° | 24.26 m/s | 24.7° |
 
-From the same entry, 58% left and 80% gas held slip above 10° for the last 40 of 75 ticks, ending at 17.1°. Full left and full gas for 45 ticks produced 30.1°. Lifting and applying 60% right for 44 ticks reduced that to −1.6° without contact. Staying at full left and full throttle instead triggered a spin on tick 68 before contact. After 45 more ticks coasting the chassis had rotated 230° with three contact ticks. The scene check resets during a spin and exercises focus loss and resume.
+From the same entry, 58% left and 80% gas held slip above 10° for the last 40 of 75 ticks, ending at 17.1°. Full left and full gas for 45 ticks produced 30.1°. Lifting and applying 60% right for 44 ticks reduced that to −1.6° without contact. Staying at full left and full throttle instead triggered a spin on tick 68 before contact. After 45 more ticks coasting the chassis had rotated 229° with three contact ticks. The scene check resets during a spin and exercises focus loss and resume.
+
+For the recovery check, hold full throttle throughout. Drive straight for 120 ticks, steer fully left for 166, then straighten. At tick 321 the car was moving at 13.79 m/s with 13.1° of slip and 4,255 RPM. It reached 15.97 m/s at tick 381 without a reset. The scene test also rejects Start and Y from an unconnected controller.
 
 The arcade model limits the rate at which grip redirects velocity. Throttle reduces available grip and braking shifts load forward. RPM estimates engine speed from road speed, throttle and slip using a fixed ratio. Track, car, shading and instruments are original procedural Godot geometry and drawing with built-in type.
 
@@ -36,6 +38,6 @@ godot --resolution 1280x720 --script tests/frames.gd
 godot --resolution 1920x1080 --script tests/frames.gd
 ```
 
-Inspected the M2 compatibility renderer at both sizes. The turn-one slide (210) shows the inside markers and open clay ahead. On the high line (370) the inside tires approach the left edge while the wall stays clear of the camera. Sample 733 shows the silos. The tower top crops close to turn one.
+Inspected the M2 compatibility renderer at both sizes. The turn-one slide (210) shows the inside markers and open clay ahead. On the high line (370) the inside tires approach the left edge while the wall stays clear of the camera. Sample 733 shows the silos. The tower top crops close to turn one. At 1280 × 720, driving straight at full throttle for 340 ticks and braking for 110 left the whole car in view. The camera rose above the car inside the fence, with the rear number projecting to y = 571 px.
 
 The scripted run establishes repeatability. Human twenty-lap feedback, physical keyboard and pad feel, frame pacing and other platforms remain unverified. This pass is silent and uses no dust, shake or speed zoom. Record device, resolution, missed catches and corner visibility during the driver session before adding traffic.

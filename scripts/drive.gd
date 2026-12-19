@@ -12,7 +12,11 @@ var slip := 0.0
 var steering := 0.0
 var load_front := 0.0
 var rpm := 1100.0
-var spinning := false
+var spin_direction := 0.0
+var spinning: bool:
+	get:
+		return spin_direction != 0
+
 var contacts := 0
 
 
@@ -27,23 +31,26 @@ func step(dt: float, steer: float, throttle: float, brake: float, analog := fals
 	# Lifting frees rear grip. Braking loads the front and sharpens turn-in.
 	var demand := steering * minf(speed * 0.19, 1.48)
 	demand *= 0.85 + throttle * 0.36 + load_front * 0.32
-	if absf(slip) > 0.93:
-		spinning = true
+	# A spin keeps its direction when signed slip wraps through the half turn.
+	if speed < 3 or (speed < 8 and absf(slip) < .25):
+		spin_direction = 0
+	elif not spinning and absf(slip) > 0.93:
+		spin_direction = signf(slip)
 	if spinning:
-		demand = signf(slip) * 3.6
+		demand = spin_direction * 3.6
 		speed = maxf(0, speed - 9 * dt)
 	yaw_rate = lerpf(yaw_rate, demand, dt * 8)
 	heading += yaw_rate * dt
 	var grip := (24.0 - throttle * throttle * 9.0) / maxf(speed, 1)
-	travel += clampf((heading - travel) * (6.5 - 4 * throttle), -grip, grip) * dt
+	travel += clampf(angle_difference(travel, heading) * (6.5 - 4 * throttle), -grip, grip) * dt
 	if speed < 3:
-		spinning = false
-		travel = lerpf(travel, heading, 12 * dt)
+		spin_direction = 0
+		travel = lerp_angle(travel, heading, 12 * dt)
 		yaw_rate *= speed / 3
-	slip = heading - travel
-	rpm = clampf(1100 + speed * 167 + throttle * (420 + absf(slip) * 1900), 1100, 8500)
+	slip = angle_difference(travel, heading)
 	pos += Vector2.from_angle(travel) * speed * dt
 	_resolve_edges()
+	rpm = clampf(1100 + speed * 167 + throttle * (420 + absf(slip) * 1900), 1100, 8500)
 
 
 func _resolve_edges() -> void:
@@ -63,5 +70,5 @@ func _resolve_edges() -> void:
 	if velocity.dot(normal) > 0:
 		velocity = velocity.slide(normal) - normal * speed * 0.08
 		speed = velocity.length() * 0.96
-		travel += wrapf(velocity.angle() - travel, -PI, PI)
-		slip = heading - travel
+		travel += angle_difference(travel, velocity.angle())
+		slip = angle_difference(travel, heading)

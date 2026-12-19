@@ -31,6 +31,9 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_R:
 			reset()
 	elif event is InputEventJoypadButton:
+		var pads := Input.get_connected_joypads()
+		if pads.is_empty() or event.device != pads[0]:
+			return
 		if event.button_index == JOY_BUTTON_START:
 			paused = not paused
 		elif event.button_index == JOY_BUTTON_Y:
@@ -85,8 +88,10 @@ func _present(dt: float) -> void:
 	var radial := Oval.radial(eye)
 	# Keep the fence out of the sight line, even when backing toward it.
 	eye -= radial.normalized() * maxf(0, radial.length() - Oval.RADIUS - 8.5)
-	camera.position = Oval.world(eye, 3.05)
+	# Trade lost chase distance for height and bring the target back over the car.
+	var close := smoothstep(0, 3, 6.2 - eye.distance_to(car.pos))
+	camera.position = Oval.world(eye, 3.05 + 4.2 * close)
 	var lead := clampf(car.yaw_rate * .32, -.24, .24) * smoothstep(3, 12, car.speed)
-	camera.look_at(Oval.world(car.pos + direction.rotated(lead) * 3.8, .45))
+	camera.look_at(Oval.world(car.pos + direction.rotated(lead) * lerpf(3.8, 0, close), .45))
 	$Course.shade_car(car.pos, car.heading)
 	$Overlay/HUD.update_state(car, paused)

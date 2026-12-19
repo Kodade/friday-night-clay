@@ -68,4 +68,36 @@ func _initialize() -> void:
 		"Dirty reset"
 	)
 	check(main.get_node("Modified").position == Oval.world(Oval.point(0)), "Visual reset lag")
+	check_wall_camera(main)
+	var pad := InputEventJoypadButton.new()
+	pad.device = 77
+	pad.pressed = true
+	pad.button_index = JOY_BUTTON_START
+	main._input(pad)
+	check(not main.paused, "Unconnected pad paused")
+	pad.button_index = JOY_BUTTON_Y
+	var stopped = main.car
+	main._input(pad)
+	check(main.car == stopped, "Unconnected pad reset")
 	quit(1 if failed else 0)
+
+
+func check_wall_camera(main: Node) -> void:
+	var camera := root.get_camera_3d()
+	var body: Node3D = main.get_node("Modified")
+	var frame := root.get_visible_rect()
+	var clear := true
+	var visible := true
+	for i in 450:
+		main.car.step(1.0 / 60, 0, float(i < 340), float(i >= 340))
+		main._present(1.0 / 60)
+		var eye := Vector2(camera.position.x, -camera.position.z)
+		clear = clear and Oval.radial(eye).length() <= Oval.RADIUS + 8.51
+		for x in [-1, 1]:
+			for z in [-2.32, 2.24]:
+				var corner := body.to_global(Vector3(x, .32, z))
+				visible = visible and frame.has_point(camera.unproject_position(corner))
+	var rear := camera.unproject_position(body.to_global(Vector3(0, .85, 2.18)))
+	print("wall stop rear ", rear, " viewport ", frame, " camera ", camera.position)
+	check(main.car.speed == 0 and main.car.contacts > 0, "Wall stop fixture")
+	check(clear and visible and frame.has_point(rear), "Chase lost car or crossed fence")
