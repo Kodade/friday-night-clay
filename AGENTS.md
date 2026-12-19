@@ -17,6 +17,8 @@ scripts/accept.sh
 
 ## Architecture
 
+Follow the [design guide](DESIGN.md) for the track, car, camera, HUD and web page. The oval runs counterclockwise with the infield on the driver's left.
+
 `project.godot` boots `scenes/main.tscn`. Keep scene composition in `scenes/`, vehicle math and rules in `scripts/` and headless tests in `tests/`. Use the physics tick for forces.
 
 Treat steering, weight transfer, tire slip and throttle as inputs to a fixed physics tick. Sample grip by track distance and lane. Use ordered timing gates and immutable replay samples. Keep race control separate from the car so practice works without opponents.

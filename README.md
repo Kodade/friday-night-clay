@@ -1,3 +1,5 @@
+![The blue No. 37 slides through a left turn at Palmetto Speedway.](assets/brand/repo-header.png)
+
 # Friday Night Clay
 
 Race dirt modifieds under the lights and find the fast line as the clay changes.
@@ -31,6 +33,8 @@ The water truck pulls off a quarter-mile oval just before sunset. The bottom is 
 Hand-painted numbers, exposed front suspension, a clay-covered visor, lit dust, chain-link fences and old wooden grandstands. Let engine load, tire scrub and clay hitting the body communicate grip. Keep the next corner visible through dust.
 
 **Proposed controls** — Keyboard and analog controller steering, throttle, brake and a track reset. Tune steering response separately for each device. Start with a chase camera that lets the driver see the exit while sideways.
+
+See the [design guide](DESIGN.md) for the car, track, lighting and interface. The [chase camera and HUD illustration](assets/brand/hot-laps.png) shows the target view with example lap times. The [social image](assets/brand/friday-night-clay-social.png) is ready for link previews.
 
 ## Run the scaffold
 
