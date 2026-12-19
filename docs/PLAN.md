@@ -2,6 +2,12 @@
 
 [Game design](../README.md) · [Milestones](https://github.com/Kodade/friday-night-clay/milestones) · [Contributor guide](../AGENTS.md)
 
+## Current status
+
+- [x] M0 scaffold and launch checks
+- [x] M1 playable solo handling and [scripted twenty-lap session](features/solo-handling/README.md)
+- [ ] Human twenty-lap feedback, keyboard and physical pad evaluation, frame pacing on hardware
+
 ## First decision to test
 
 The water truck pulls off a quarter-mile oval just before sunset. The bottom is fast in hot laps. By the feature it has gone slick, and a strip of loose clay by the wall might be worth two tenths.

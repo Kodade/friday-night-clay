@@ -6,12 +6,12 @@ Race dirt modifieds under the lights and find the fast line as the clay changes.
 
 **Single-player** · Godot 4.8 · GDScript · Desktop first · [MIT](LICENSE)
 
-> **Development status — M0**
-> The starter scene and automated checks are ready. Gameplay below is the design for upcoming milestones. There is no published build yet.
+> **Development status — M1 solo practice**
+> Drive the No. 37 at Palmetto from source. Timing, traffic and the rest of race night are planned. There is no published build yet.
 
 The water truck pulls off a quarter-mile oval just before sunset. The bottom is fast in hot laps. By the feature it has gone slick, and a strip of loose clay by the wall might be worth two tenths.
 
-## How a session plays
+## Planned race night
 
 1. Unload a used modified, run hot laps and qualify for a heat. Learn to rotate the car on entry and catch the slide with throttle and countersteer.
 2. Read the changing surface. Try the short way around the bottom or carry speed against the outside cushion.
@@ -32,11 +32,13 @@ The water truck pulls off a quarter-mile oval just before sunset. The bottom is 
 
 Hand-painted numbers, exposed front suspension, a clay-covered visor, lit dust, chain-link fences and old wooden grandstands. Let engine load, tire scrub and clay hitting the body communicate grip. Keep the next corner visible through dust.
 
-**Proposed controls** — Keyboard and analog controller steering, throttle, brake and a track reset. Tune steering response separately for each device. Start with a chase camera that lets the driver see the exit while sideways.
+**Solo controls** — Steer with A/D or left/right, accelerate with W or up and brake with S or down. R resets. Esc or P pauses and resumes. On the first connected controller use the left stick, RT for gas, LT for brake, Y for reset and Start for pause. Returning to the window requires explicit resume.
+
+Start around 40 mph. Turn left toward the pale tires, ease off the gas and tap right as the rear steps out. Roll back onto the throttle as the car straightens. See the [handling session](docs/features/solo-handling/README.md) for test inputs and results.
 
 See the [design guide](DESIGN.md) for the car, track, lighting and interface. The [chase camera and HUD illustration](assets/brand/hot-laps.png) shows the target view with example lap times. The [social image](assets/brand/friday-night-clay-social.png) is ready for link previews.
 
-## Run the scaffold
+## Run solo practice
 
 Install the standard Godot 4.8 stable editor and put `godot` on PATH. From the repository root run
 
@@ -47,11 +49,7 @@ godot --path .
 scripts/accept.sh
 ```
 
-`scripts/accept.sh` imports the project, runs a headless scene test and boots the main scene for a few frames. Test driving feel and packaging separately.
-
-## First playable build
-
-Drive one modified at Palmetto. Initiate, sustain and catch a slide, run low and high lines, spin and reset. Document a twenty-lap handling session.
+`scripts/accept.sh` imports the project, runs headless scene and handling regressions and boots the main scene for a few frames. Test driving feel and packaging separately.
 
 ## Roadmap
 
