@@ -10,6 +10,7 @@ var car := Drive.new()
 var paused := false
 var focused := true
 var chase := 0.0
+var ghost_tint := StandardMaterial3D.new()
 
 
 func _ready() -> void:
@@ -20,12 +21,11 @@ func _ready() -> void:
 
 
 func _prepare_ghost() -> void:
-	var tint := StandardMaterial3D.new()
-	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tint.albedo_color = Color("a7c6ff66")
-	tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ghost_tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost_tint.albedo_color = Color("a7c6ff66")
+	ghost_tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for mesh in $Ghost.find_children("*", "MultiMeshInstance3D", true, false):
-		mesh.material_override = tint
+		mesh.material_override = ghost_tint
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for label in $Ghost.find_children("*", "Label3D", true, false):
 		label.hide()
@@ -107,7 +107,10 @@ func _present(dt: float) -> void:
 	$Ghost.visible = timing.playing()
 	if $Ghost.visible:
 		var pose := timing.replay()
-		$Ghost.position = Oval.world(Vector2(pose.x, pose.y))
+		var ghost_pos := Vector2(pose.x, pose.y)
+		# Fade coplanar panels so the replay cannot mottle the player's paint.
+		ghost_tint.albedo_color.a = .4 * smoothstep(0, 1.5, car.pos.distance_to(ghost_pos))
+		$Ghost.position = Oval.world(ghost_pos)
 		$Ghost.rotation.y = pose.z - PI / 2
 		for wheel in $Ghost.fronts:
 			wheel.rotation.y = pose.w * .43
