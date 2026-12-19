@@ -4,6 +4,7 @@ extends SceneTree
 # Run with a graphical display and --resolution WIDTHxHEIGHT.
 func _initialize() -> void:
 	var main := preload("res://scenes/main.tscn").instantiate()
+	main.record_path = ""
 	root.add_child(main)
 	await create_timer(1.0).timeout
 	main.set_physics_process(false)

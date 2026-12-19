@@ -1,6 +1,6 @@
 # Friday Night Clay
 
-Race dirt modifieds under the lights and find the fast line as the clay changes. M1 solo practice is playable. See the [handling session](docs/features/solo-handling/README.md) for evidence and outstanding driver checks. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against current issues and source.
+Race dirt modifieds under the lights and find the fast line as the clay changes. M2 [timed solo practice and the personal-best ghost](docs/features/timing-ghost/README.md) are playable. See the [handling session](docs/features/solo-handling/README.md) for evidence and outstanding driver checks. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against current issues and source.
 
 ## Local workflow
 
@@ -13,7 +13,7 @@ godot --path .
 scripts/accept.sh
 ```
 
-`scripts/accept.sh` imports the project, runs headless scene and handling regressions and boots the main scene for a few frames. Test driving feel and packaging separately.
+`scripts/accept.sh` imports the project, runs headless scene, handling, timing and save regressions and boots the main scene for a few frames. Test driving feel and packaging separately.
 
 ## Architecture
 

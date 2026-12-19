@@ -6,8 +6,8 @@ Race dirt modifieds under the lights and find the fast line as the clay changes.
 
 **Single-player** · Godot 4.8 · GDScript · Desktop first · [MIT](LICENSE)
 
-> **Development status — M1 solo practice**
-> Drive the No. 37 at Palmetto from source. Timing, traffic and the rest of race night are planned. There is no published build yet.
+> **Development status — M2 timing and ghost**
+> Drive the No. 37 at Palmetto from source and race your saved personal best. Traffic and the rest of race night are planned. There is no published build yet.
 
 The water truck pulls off a quarter-mile oval just before sunset. The bottom is fast in hot laps. By the feature it has gone slick, and a strip of loose clay by the wall might be worth two tenths.
 
@@ -36,6 +36,8 @@ Hand-painted numbers, exposed front suspension, a clay-covered visor, lit dust, 
 
 Start around 40 mph. Turn left toward the pale tires, ease off the gas and tap right as the rear steps out. Roll back onto the throttle as the car straightens. See the [handling session](docs/features/solo-handling/README.md) for test inputs and results.
 
+Cross the checkered stripe counterclockwise. LAP counts completed valid laps. The pale blue ghost runs your fastest lap and disappears when it finishes. Reset to retry or cross forward after an invalid lap to start fresh. See [timing and local records](docs/features/timing-ghost/README.md).
+
 See the [design guide](DESIGN.md) for the car, track, lighting and interface. The [chase camera and HUD illustration](assets/brand/hot-laps.png) shows the target view with example lap times. The [social image](assets/brand/friday-night-clay-social.png) is ready for link previews.
 
 ## Run solo practice
@@ -49,7 +51,7 @@ godot --path .
 scripts/accept.sh
 ```
 
-`scripts/accept.sh` imports the project, runs headless scene and handling regressions and boots the main scene for a few frames. Test driving feel and packaging separately.
+`scripts/accept.sh` imports the project, runs headless scene, handling, timing and save regressions and boots the main scene for a few frames. Test driving feel and packaging separately.
 
 ## Roadmap
 

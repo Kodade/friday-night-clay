@@ -2,6 +2,10 @@ extends Node3D
 
 const Drive = preload("res://scripts/drive.gd")
 const Oval = preload("res://scripts/oval.gd")
+const Timing = preload("res://scripts/timing.gd")
+const Record = preload("res://scripts/record.gd")
+var timing := Timing.new()
+var record_path := "" if DisplayServer.get_name() == "headless" else "user://palmetto.pb"
 var car := Drive.new()
 var paused := false
 var focused := true
@@ -9,7 +13,22 @@ var chase := 0.0
 
 
 func _ready() -> void:
+	if not record_path.is_empty() and FileAccess.file_exists(record_path):
+		timing.best = Record.read(record_path)
+	_prepare_ghost()
 	_present(0)
+
+
+func _prepare_ghost() -> void:
+	var tint := StandardMaterial3D.new()
+	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tint.albedo_color = Color("a7c6ff66")
+	tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for mesh in $Ghost.find_children("*", "MultiMeshInstance3D", true, false):
+		mesh.material_override = tint
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for label in $Ghost.find_children("*", "Label3D", true, false):
+		label.hide()
 
 
 func _notification(what: int) -> void:
@@ -43,6 +62,7 @@ func _input(event: InputEvent) -> void:
 
 func reset() -> void:
 	car = Drive.new()
+	timing.reset()
 	chase = car.heading
 	_present(0)
 
@@ -64,7 +84,17 @@ func _physics_process(dt: float) -> void:
 			steer = stick(-Input.get_joy_axis(pad[0], JOY_AXIS_LEFT_X))
 		throttle = maxf(throttle, Input.get_joy_axis(pad[0], JOY_AXIS_TRIGGER_RIGHT))
 		braking = maxf(braking, Input.get_joy_axis(pad[0], JOY_AXIS_TRIGGER_LEFT))
+	drive(dt, steer, throttle, braking, analog)
+
+
+func drive(dt: float, steer: float, throttle: float, braking: float, analog: bool) -> void:
+	if paused:
+		return
 	car.step(dt, steer, throttle, braking, analog)
+	var pose := Vector4(car.pos.x, car.pos.y, car.heading, car.steering)
+	if timing.advance(dt, pose) and not record_path.is_empty():
+		if not Record.save(record_path, timing.best):
+			push_warning("Personal best kept in memory. Check " + record_path)
 	_present(dt)
 
 
@@ -74,6 +104,13 @@ static func stick(axis: float) -> float:
 
 
 func _present(dt: float) -> void:
+	$Ghost.visible = timing.playing()
+	if $Ghost.visible:
+		var pose := timing.replay()
+		$Ghost.position = Oval.world(Vector2(pose.x, pose.y))
+		$Ghost.rotation.y = pose.z - PI / 2
+		for wheel in $Ghost.fronts:
+			wheel.rotation.y = pose.w * .43
 	$Modified.position = Oval.world(car.pos)
 	$Modified.rotation.y = car.heading - PI / 2
 	for wheel in $Modified.fronts:
@@ -95,4 +132,4 @@ func _present(dt: float) -> void:
 	var lead := clampf(car.yaw_rate * .32, -.24, .24) * smoothstep(3, 12, car.speed)
 	camera.look_at(Oval.world(car.pos + direction.rotated(lead) * look_ahead, .45))
 	$Course.shade_car(car.pos, car.heading)
-	$Overlay/HUD.update_state(car, paused)
+	$Overlay/HUD.update_state(car, paused, timing)

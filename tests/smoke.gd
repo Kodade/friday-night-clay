@@ -12,6 +12,7 @@ func check(ok: bool, message: String) -> void:
 
 func _initialize() -> void:
 	var main := preload("res://scenes/main.tscn").instantiate()
+	main.record_path = ""
 	root.add_child(main)
 	await process_frame
 	check(Oval.point(0).is_equal_approx(Oval.point(Oval.LENGTH)), "Course is open")
